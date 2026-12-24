@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Certifications: `cv_certifications` table, `/admin/certifications` form, website list and printable resume list with verification links.
+- Project showcase grouped by category on the website (`cv_projects.category`).
+- "PDF resume" link in the top capsule menu.
+- English headline (`cv_profile.headline_en`).
 - Printable resume: one contact block (email, phone, age, address, portfolio and social links), skills and tools listed by category in the left column, work missions as dashes under each experience, a projects section before the education, and an "alternance" mention on the work-study roles. Navigo, remote work and French are left off the sheet.
 - `cv_projects` table (RLS, `/admin/projects` form) and a `soft` skill category. Soft skills are printed only: the website, its structured data and `llms.txt` leave them out.
 - Optional `BIRTH_DATE` environment variable: the age printed on `/print` is computed from it server-side, so the birth date is never stored in the public `cv_*` tables.
@@ -55,11 +59,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Experience cards now display the job title before the company name.
+- Printable resume: tighter sidebar, quote and freeCodeCamp row removed from the sheet, and "Éducation" renamed "Formation".
 - Theme moves to a navy, mint and periwinkle palette with a soft off-white instead of pure white. The hero background and the orb share one fluid mesh gradient with a static film grain and no luminance cap; the experiences side panels are the orb split in two with that same gradient (no dedicated panel gradient). The top capsule sits lower.
 - Pages are rendered per request (required by the nonce CSP); the resume reads are cached with the `cv` tag and dropped by every `/admin` write, with a daily expiry as a safety net. The "Actuel" badge is now always current.
 
 ### Fixed
 
+- Empty "Design" heading in the skills section when rendered without motion.
 - The tools section of the printable resume no longer spills onto a second page: the last timeline section has no bottom padding.
 - Line breaks typed in the admin about text are kept on the page and in the printable resume.
 - The hero gradient kept the shrunken frame size after jumping back to the hero through an anchor: the frame is now measured on the ticker, after the scrubbed timeline has rendered.

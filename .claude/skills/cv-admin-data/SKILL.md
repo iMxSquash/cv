@@ -20,7 +20,8 @@ Pourquoi relationnel plutôt qu'un document JSON unique : contraintes en base (d
 create table public.cv_profile (
   id smallint primary key default 1 check (id = 1),
   full_name text not null,
-  headline text not null,                 -- 'Full-Stack Developer'
+  headline text not null,                 -- 'Développeur full-stack & IA'
+  headline_en text,                       -- 'Full-Stack & AI Developer'
   quote text, quote_author text,          -- 'People ignore design that ignore people.' / 'Frank Chimero'
   about text not null,                    -- markup léger : **mot** = mot-clé mis en avant
   email text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
@@ -54,6 +55,32 @@ create table public.cv_education (
   logo_url text,
   sort_order int not null default 0, visible boolean not null default true,
   created_at timestamptz not null default now()
+);
+
+create table public.cv_projects (
+  id uuid primary key default gen_random_uuid(),
+  name text not null, name_en text,
+  category public.cv_project_category,     -- enum ('website', 'application', 'automation'); null = absent du site
+  is_printed boolean not null default true,
+  description text,
+  description_en text,
+  stack text[] not null default '{}',
+  url text check (url is null or url ~ '^https://'),
+  sort_order int not null default 0, visible boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table public.cv_certifications (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  issuer_key public.cv_certification_issuer not null, -- enum ('claude', 'openai', 'google', 'freecodecamp')
+  issuer text not null,
+  issued_on date not null,
+  expires_on date,                         -- null = sans date d'expiration
+  url text not null check (url ~ '^https://'),
+  sort_order int not null default 0, visible boolean not null default true,
+  created_at timestamptz not null default now(),
+  check (expires_on is null or expires_on > issued_on)
 );
 
 create table public.cv_skills (
@@ -99,7 +126,7 @@ create table public.cv_mobility (
 );
 ```
 
-- **Ensembles fermés en enums Postgres** (`cv_skill_category`, `cv_link_platform`) : les types générés portent les unions, aucun resserrement manuel côté TS. Ajouter une valeur : `alter type ... add value`.
+- **Ensembles fermés en enums Postgres** (`cv_skill_category`, `cv_link_platform`, `cv_project_category`, `cv_certification_issuer`) : les types générés portent les unions, aucun resserrement manuel côté TS. Ajouter une valeur : `alter type ... add value`.
 - **Pas d'index sur `sort_order`** : quelques dizaines de lignes par table, Postgres fait toujours un seq scan (index supprimés après l'advisor `unused_index`).
 - `comment on table` sur chaque table (cohérence avec les autres repos).
 - **RLS sur chaque table**, une policy par rôle (évite l'advisor `multiple_permissive_policies`) : `select` pour `anon` `using (visible = true)` (profil : `using (true)`), `for all` pour `authenticated`. `revoke insert, update, delete, truncate ... from anon` en défense en profondeur. Trigger `updated_at` sur `cv_profile`.
