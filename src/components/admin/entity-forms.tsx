@@ -1,9 +1,14 @@
 import { ICON_KEYS } from "@/components/icons/CvIcon";
 import { FLAG_CODES } from "@/components/icons/Flag";
+import { ISSUER_LABELS } from "@/components/icons/IssuerLogo";
 import { MonthPeriod, YearPeriod } from "@/components/ui/Period";
 import type { EntityRow, EntitySlug } from "@/lib/admin/entities";
 import type { SaveAction } from "@/lib/admin/form-state";
-import { LINK_PLATFORM_LABELS, SKILL_CATEGORY_LABELS } from "@/lib/cv/labels";
+import {
+  LINK_PLATFORM_LABELS,
+  PROJECT_CATEGORY_LABELS,
+  SKILL_CATEGORY_LABELS,
+} from "@/lib/cv/labels";
 import { YEAR_MAX, YEAR_MIN } from "@/lib/cv/schemas";
 
 import { AdminForm } from "./AdminForm";
@@ -14,6 +19,11 @@ const ICON_OPTIONS = ICON_KEYS.map((key) => ({ value: key, label: key }));
 const FLAG_OPTIONS = FLAG_CODES.map((code) => ({ value: code, label: code.toUpperCase() }));
 const toOptions = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+const PROJECT_CATEGORY_OPTIONS = [
+  { value: "", label: "Aucune (absent du site)" },
+  ...toOptions(PROJECT_CATEGORY_LABELS),
+];
 
 interface FormProps<K extends EntitySlug> {
   row: EntityRow<K> | null;
@@ -128,11 +138,37 @@ const ENTITY_FORMS: { [K in EntitySlug]: (props: FormProps<K>) => React.ReactNod
     <AdminForm action={action}>
       <TextField name="name" label="Nom" defaultValue={row?.name} isRequired />
       <TextField
+        name="name_en"
+        label="Nom (anglais)"
+        hint="Vide : le texte français est affiché."
+        defaultValue={row?.name_en}
+      />
+      <SelectField
+        name="category"
+        label="Catégorie sur le site"
+        options={PROJECT_CATEGORY_OPTIONS}
+        defaultValue={row?.category ?? ""}
+        isRequired={false}
+      />
+      <CheckboxField
+        name="is_printed"
+        label="Imprimé sur le CV A4"
+        hint="La feuille tient sur une page : trois projets au maximum."
+        defaultChecked={row?.is_printed}
+      />
+      <TextField
         name="description"
         label="Description"
         hint="Une ligne par tiret sur le CV imprimable."
         rows={5}
         defaultValue={row?.description}
+      />
+      <TextField
+        name="description_en"
+        label="Description (anglais)"
+        hint="Vide : le texte français est affiché."
+        rows={5}
+        defaultValue={row?.description_en}
       />
       <TextField
         name="stack"
@@ -146,6 +182,54 @@ const ENTITY_FORMS: { [K in EntitySlug]: (props: FormProps<K>) => React.ReactNod
         type="url"
         hint="Adresse complète en https://, facultative."
         defaultValue={row?.url}
+      />
+      <VisibleField row={row} />
+    </AdminForm>
+  ),
+  certifications: ({ row, action }) => (
+    <AdminForm action={action}>
+      <TextField
+        name="name"
+        label="Intitulé"
+        hint="Le CV A4 tient sur une page : une ligne courte, cinq certifications au maximum."
+        defaultValue={row?.name}
+        isRequired
+      />
+      <SelectField
+        name="issuer_key"
+        label="Logo"
+        hint="Un nouveau logo s'ajoute dans le code (IssuerLogo.tsx)."
+        options={toOptions(ISSUER_LABELS)}
+        defaultValue={row?.issuer_key}
+      />
+      <TextField
+        name="issuer"
+        label="Organisme"
+        hint="Ex. OpenAI Academy."
+        defaultValue={row?.issuer}
+        isRequired
+      />
+      <TextField
+        name="issued_on"
+        label="Obtention"
+        type="date"
+        defaultValue={row?.issued_on}
+        isRequired
+      />
+      <TextField
+        name="expires_on"
+        label="Expiration"
+        type="date"
+        hint="Vide : sans date d'expiration."
+        defaultValue={row?.expires_on}
+      />
+      <TextField
+        name="url"
+        label="Page de vérification"
+        type="url"
+        hint="Adresse complète en https://."
+        defaultValue={row?.url}
+        isRequired
       />
       <VisibleField row={row} />
     </AdminForm>
@@ -301,7 +385,13 @@ const ENTITY_SUMMARIES: { [K in EntitySlug]: (row: EntityRow<K>) => RowSummary }
     title: `${row.degree} · ${row.school}`,
     detail: <YearPeriod start={row.start_year} end={row.end_year} />,
   }),
-  projects: (row) => ({ title: row.name, detail: row.stack.join(" · ") }),
+  projects: (row) => ({
+    title: row.name,
+    detail: [...(row.category ? [PROJECT_CATEGORY_LABELS[row.category]] : []), ...row.stack].join(
+      " · ",
+    ),
+  }),
+  certifications: (row) => ({ title: row.name, detail: row.issuer }),
   skills: (row) => ({
     title: row.label,
     detail: [SKILL_CATEGORY_LABELS[row.category], ...row.details].join(" · "),

@@ -43,6 +43,7 @@ const getRawCv = cache(
           experiences,
           education,
           projects,
+          certifications,
           skills,
           tools,
           languages,
@@ -53,6 +54,7 @@ const getRawCv = cache(
           supabase.from("cv_experiences").select("*").order("sort_order").throwOnError(),
           supabase.from("cv_education").select("*").order("sort_order").throwOnError(),
           supabase.from("cv_projects").select("*").order("sort_order").throwOnError(),
+          supabase.from("cv_certifications").select("*").order("sort_order").throwOnError(),
           supabase
             .from("cv_skills")
             .select("*")
@@ -69,6 +71,7 @@ const getRawCv = cache(
           experiences: experiences.data,
           education: education.data,
           projects: projects.data,
+          certifications: certifications.data,
           skills: skills.data,
           tools: tools.data,
           languages: languages.data,

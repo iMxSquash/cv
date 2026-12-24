@@ -53,6 +53,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      cv_certifications: {
+        Row: {
+          created_at: string;
+          expires_on: string | null;
+          id: string;
+          issued_on: string;
+          issuer: string;
+          issuer_key: Database["public"]["Enums"]["cv_certification_issuer"];
+          name: string;
+          sort_order: number;
+          url: string;
+          visible: boolean;
+        };
+        Insert: {
+          created_at?: string;
+          expires_on?: string | null;
+          id?: string;
+          issued_on: string;
+          issuer: string;
+          issuer_key: Database["public"]["Enums"]["cv_certification_issuer"];
+          name: string;
+          sort_order?: number;
+          url: string;
+          visible?: boolean;
+        };
+        Update: {
+          created_at?: string;
+          expires_on?: string | null;
+          id?: string;
+          issued_on?: string;
+          issuer?: string;
+          issuer_key?: Database["public"]["Enums"]["cv_certification_issuer"];
+          name?: string;
+          sort_order?: number;
+          url?: string;
+          visible?: boolean;
+        };
+        Relationships: [];
+      };
       cv_education: {
         Row: {
           city: string | null;
@@ -263,6 +302,7 @@ export type Database = {
           email: string;
           full_name: string;
           headline: string;
+          headline_en: string | null;
           id: number;
           is_available: boolean;
           location: string | null;
@@ -282,6 +322,7 @@ export type Database = {
           email: string;
           full_name: string;
           headline: string;
+          headline_en?: string | null;
           id?: number;
           is_available?: boolean;
           location?: string | null;
@@ -301,6 +342,7 @@ export type Database = {
           email?: string;
           full_name?: string;
           headline?: string;
+          headline_en?: string | null;
           id?: number;
           is_available?: boolean;
           location?: string | null;
@@ -313,30 +355,42 @@ export type Database = {
       };
       cv_projects: {
         Row: {
+          category: Database["public"]["Enums"]["cv_project_category"] | null;
           created_at: string;
           description: string | null;
+          description_en: string | null;
           id: string;
+          is_printed: boolean;
           name: string;
+          name_en: string | null;
           sort_order: number;
           stack: string[];
           url: string | null;
           visible: boolean;
         };
         Insert: {
+          category?: Database["public"]["Enums"]["cv_project_category"] | null;
           created_at?: string;
           description?: string | null;
+          description_en?: string | null;
           id?: string;
+          is_printed?: boolean;
           name: string;
+          name_en?: string | null;
           sort_order?: number;
           stack?: string[];
           url?: string | null;
           visible?: boolean;
         };
         Update: {
+          category?: Database["public"]["Enums"]["cv_project_category"] | null;
           created_at?: string;
           description?: string | null;
+          description_en?: string | null;
           id?: string;
+          is_printed?: boolean;
           name?: string;
+          name_en?: string | null;
           sort_order?: number;
           stack?: string[];
           url?: string | null;
@@ -511,7 +565,9 @@ export type Database = {
       [_ in never]: never;
     };
     Enums: {
+      cv_certification_issuer: "claude" | "openai" | "google" | "freecodecamp";
       cv_link_platform: "linkedin" | "github" | "freecodecamp" | "website" | "other";
+      cv_project_category: "website" | "application" | "automation";
       cv_skill_category: "design" | "development" | "soft";
     };
     CompositeTypes: {
@@ -634,7 +690,9 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      cv_certification_issuer: ["claude", "openai", "google", "freecodecamp"],
       cv_link_platform: ["linkedin", "github", "freecodecamp", "website", "other"],
+      cv_project_category: ["website", "application", "automation"],
       cv_skill_category: ["design", "development", "soft"],
     },
   },

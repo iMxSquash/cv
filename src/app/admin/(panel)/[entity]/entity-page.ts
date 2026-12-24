@@ -5,6 +5,7 @@ import { type EntitySlug, parseEntity } from "@/lib/admin/entities";
 import type { FormState } from "@/lib/admin/form-state";
 
 import {
+  saveCertification,
   saveEducation,
   saveExperience,
   saveLanguage,
@@ -22,6 +23,7 @@ export const SAVE_ACTIONS: Record<
   experiences: saveExperience,
   education: saveEducation,
   projects: saveProject,
+  certifications: saveCertification,
   skills: saveSkill,
   tools: saveTool,
   languages: saveLanguage,

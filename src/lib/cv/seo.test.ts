@@ -72,6 +72,15 @@ describe("buildProfileJsonLd", () => {
     tools: [{ name: "Figma" }],
     languages: [{ name: "Anglais" }],
     links: [{ url: "https://github.com/ada" }],
+    certifications: [
+      {
+        name: "AI Foundations",
+        issuer: "OpenAI Academy",
+        issued_on: "2026-12-19",
+        expires_on: "2027-06-19",
+        url: "https://verify.example.dev/1",
+      },
+    ],
   };
 
   it("describes the owner as the main entity of a profile page", () => {
@@ -94,6 +103,16 @@ describe("buildProfileJsonLd", () => {
         knowsLanguage: ["Anglais"],
         "@id": "https://elwen.dev/#person",
         sameAs: ["https://elwen.dev", "https://github.com/ada"],
+        hasCredential: [
+          {
+            "@type": "EducationalOccupationalCredential",
+            name: "AI Foundations",
+            url: "https://verify.example.dev/1",
+            dateCreated: "2026-12-19",
+            expires: "2027-06-19",
+            recognizedBy: { "@type": "Organization", name: "OpenAI Academy" },
+          },
+        ],
       },
     });
   });
@@ -131,6 +150,7 @@ describe("buildProfileJsonLd per language", () => {
     tools: [],
     languages: [],
     links: [],
+    certifications: [],
   };
 
   it("points the English page at its own URL and language", () => {

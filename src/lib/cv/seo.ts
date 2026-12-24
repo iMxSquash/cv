@@ -10,7 +10,16 @@ import { getMessages } from "@/lib/i18n/messages";
 import { PORTFOLIO_URL } from "@/lib/site";
 import { isOngoing, parseKeywords } from "./format";
 import { getSiteSkills } from "./skills";
-import type { Education, Experience, Language, Link, Profile, Skill, Tool } from "./types";
+import type {
+  Certification,
+  Education,
+  Experience,
+  Language,
+  Link,
+  Profile,
+  Skill,
+  Tool,
+} from "./types";
 
 // Search engines cut meta descriptions around 155-160 characters.
 const DESCRIPTION_MAX = 155;
@@ -79,6 +88,7 @@ interface JsonLdSource {
   tools: Pick<Tool, "name">[];
   languages: Pick<Language, "name">[];
   links: Pick<Link, "url">[];
+  certifications: Pick<Certification, "name" | "issuer" | "issued_on" | "expires_on" | "url">[];
 }
 
 /**
@@ -125,6 +135,14 @@ export function buildProfileJsonLd(cv: JsonLdSource, today: Date, siteUrl: strin
         ...cv.tools.map((tool) => tool.name),
       ],
       knowsLanguage: cv.languages.map((language) => language.name),
+      hasCredential: cv.certifications.map((certification) => ({
+        "@type": "EducationalOccupationalCredential",
+        name: certification.name,
+        url: certification.url,
+        dateCreated: certification.issued_on,
+        expires: certification.expires_on ?? undefined,
+        recognizedBy: { "@type": "Organization", name: certification.issuer },
+      })),
       sameAs: [...new Set([PORTFOLIO_URL, ...cv.links.map((link) => link.url)])],
     },
   };

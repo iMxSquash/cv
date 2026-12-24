@@ -52,9 +52,20 @@ const year = z.coerce
 
 const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
 
+/** Same as `optionalText`, for any other schema: an empty input is stored as null. */
+const emptyToNull = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(emptyToUndefined, schema.optional()).transform((value) => value ?? null);
+
+const optionalSqlDate = emptyToNull(sqlDate);
+
+// Same rule as the CHECK constraints on the `url` columns: https only.
+const httpsUrl = z.url({ protocol: /^https$/, error: "Adresse https:// complète attendue." });
+const requiredHttpsUrl = requiredText(MEDIUM_TEXT_MAX).pipe(httpsUrl);
+
 export const profileSchema = z.object({
   full_name: requiredText(),
   headline: requiredText(),
+  headline_en: translatedText(),
   quote: optionalText(MEDIUM_TEXT_MAX),
   quote_author: optionalText(),
   about: requiredText(LONG_TEXT_MAX),
@@ -78,7 +89,7 @@ export const experienceSchema = z
     role_en: translatedText(),
     company: requiredText(),
     start_date: sqlDate,
-    end_date: z.preprocess(emptyToUndefined, sqlDate.optional()).transform((v) => v ?? null),
+    end_date: optionalSqlDate,
     location: optionalText(),
     location_en: translatedText(),
     description: optionalText(LONG_TEXT_MAX),
@@ -97,7 +108,7 @@ export const educationSchema = z
     degree_en: translatedText(),
     details: optionalText(MEDIUM_TEXT_MAX),
     details_en: translatedText(MEDIUM_TEXT_MAX),
-    start_year: z.preprocess(emptyToUndefined, year.optional()).transform((v) => v ?? null),
+    start_year: emptyToNull(year),
     end_year: year,
     visible: checkbox,
   })
@@ -130,18 +141,35 @@ export const skillSchema = z.object({
 
 export const projectSchema = z.object({
   name: requiredText(),
+  name_en: translatedText(),
+  category: emptyToNull(
+    z.enum(Constants.public.Enums.cv_project_category, { error: "Catégorie inconnue." }),
+  ),
+  is_printed: checkbox,
   description: optionalText(LONG_TEXT_MAX),
+  description_en: translatedText(LONG_TEXT_MAX),
   // Typed as a comma-separated list in a single field, like the skill details.
   stack: commaSeparatedList,
-  // Same rule as the CHECK constraint on `cv_projects.url`: https only.
-  url: z
-    .preprocess(
-      emptyToUndefined,
-      z.url({ protocol: /^https$/, error: "Adresse https:// complète attendue." }).optional(),
-    )
-    .transform((v) => v ?? null),
+  url: emptyToNull(httpsUrl),
   visible: checkbox,
 });
+
+export const certificationSchema = z
+  .object({
+    name: requiredText(),
+    issuer_key: z.enum(Constants.public.Enums.cv_certification_issuer, {
+      error: "Logo inconnu.",
+    }),
+    issuer: requiredText(),
+    issued_on: sqlDate,
+    expires_on: optionalSqlDate,
+    url: requiredHttpsUrl,
+    visible: checkbox,
+  })
+  .refine((value) => value.expires_on === null || value.expires_on > value.issued_on, {
+    path: ["expires_on"],
+    error: "L'expiration doit suivre l'obtention.",
+  });
 
 export const toolSchema = z.object({
   name: requiredText(),
@@ -163,10 +191,7 @@ export const languageSchema = z.object({
 export const linkSchema = z.object({
   platform: z.enum(Constants.public.Enums.cv_link_platform, { error: "Plateforme inconnue." }),
   label: requiredText(),
-  // Same rule as the CHECK constraint on `cv_links.url`: https only.
-  url: requiredText(MEDIUM_TEXT_MAX).pipe(
-    z.url({ protocol: /^https$/, error: "Adresse https:// complète attendue." }),
-  ),
+  url: requiredHttpsUrl,
   visible: checkbox,
 });
 

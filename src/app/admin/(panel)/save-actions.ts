@@ -16,6 +16,7 @@ import {
   verifyUploadedImage,
 } from "@/lib/admin/mutations";
 import {
+  certificationSchema,
   educationSchema,
   experienceSchema,
   languageSchema,
@@ -324,4 +325,22 @@ export async function saveProject(
         .from(table)
         .insert({ ...parsed.data, sort_order: await nextSortOrder(supabase, table) });
   return finish("projects", id, result);
+}
+
+export async function saveCertification(
+  id: string | null,
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { supabase } = await requireAdminAction();
+  const parsed = parse(certificationSchema, formData);
+  if ("state" in parsed) return parsed.state;
+
+  const table = "cv_certifications";
+  const result = id
+    ? await supabase.from(table).update(parsed.data).eq("id", id)
+    : await supabase
+        .from(table)
+        .insert({ ...parsed.data, sort_order: await nextSortOrder(supabase, table) });
+  return finish("certifications", id, result);
 }

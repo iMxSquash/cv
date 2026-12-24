@@ -13,6 +13,7 @@ function pick<T extends string | null>(
 export function localizeProfile(profile: Profile, locale: Locale): Profile {
   return {
     ...profile,
+    headline: pick(locale, profile.headline, profile.headline_en),
     about: pick(locale, profile.about, profile.about_en),
     availability_title: pick(locale, profile.availability_title, profile.availability_title_en),
     availability_detail: pick(locale, profile.availability_detail, profile.availability_detail_en),
@@ -36,6 +37,11 @@ export function localizeCv(cv: Cv, locale: Locale): Cv {
       ...entry,
       degree: pick(locale, entry.degree, entry.degree_en),
       details: pick(locale, entry.details, entry.details_en),
+    })),
+    projects: cv.projects.map((project) => ({
+      ...project,
+      name: pick(locale, project.name, project.name_en),
+      description: pick(locale, project.description, project.description_en),
     })),
     tools: cv.tools.map((tool) => ({
       ...tool,

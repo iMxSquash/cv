@@ -25,6 +25,12 @@ export default async function ProfilePage() {
           isRequired
         />
         <TextField name="headline" label="Titre" defaultValue={profile.headline} isRequired />
+        <TextField
+          name="headline_en"
+          label="Titre (anglais)"
+          hint="Vide : le texte français est affiché."
+          defaultValue={profile.headline_en}
+        />
         <ImageField kind="avatar" label="Photo" currentUrl={profile.avatar_url} />
         <TextField name="quote" label="Citation" defaultValue={profile.quote} />
         <TextField
