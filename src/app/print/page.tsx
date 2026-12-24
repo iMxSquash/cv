@@ -60,13 +60,14 @@ export default async function PrintPage() {
             mobility={cv.mobility}
             skills={cv.skills}
             tools={cv.tools}
+            certifications={cv.certifications}
             age={age}
             locale={locale}
           />
           <PrintContent
             profile={cv.profile}
             experiences={cv.experiences}
-            projects={cv.projects}
+            projects={cv.projects.filter((project) => project.is_printed)}
             education={cv.education}
             today={today}
             locale={locale}

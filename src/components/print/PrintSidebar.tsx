@@ -1,9 +1,19 @@
 import { Flag } from "@/components/icons/Flag";
+import { IssuerLogo } from "@/components/icons/IssuerLogo";
 import { AssetImage } from "@/components/ui/AssetImage";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { CvIcon } from "@/components/icons/CvIcon";
 import { Constants, type Enums } from "@/lib/database.types";
-import type { Language, Link, MobilityItem, Profile, Skill, Tool } from "@/lib/cv/types";
+import { groupByCategory } from "@/lib/cv/categories";
+import type {
+  Certification,
+  Language,
+  Link,
+  MobilityItem,
+  Profile,
+  Skill,
+  Tool,
+} from "@/lib/cv/types";
 import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import { PORTFOLIO_URL } from "@/lib/site";
@@ -24,11 +34,11 @@ function SidebarGroup({
   return (
     <>
       <hr className="h-[0.5pt] border-0 bg-line" />
-      <section aria-labelledby={id} className="grid gap-[10pt]">
+      <section aria-labelledby={id} className="grid gap-[7pt]">
         <h2 id={id} className={isTitleHidden ? "sr-only" : "text-print-caption-1 text-text-muted"}>
           {title}
         </h2>
-        <ul className="grid gap-[10pt]">{children}</ul>
+        <ul className="grid gap-[7pt]">{children}</ul>
       </section>
     </>
   );
@@ -69,12 +79,14 @@ const PORTFOLIO_HOST = new URL(PORTFOLIO_URL).host;
 // language, only take room. The site still shows them.
 const PRINT_HIDDEN_MOBILITY_ICONS: readonly string[] = ["metro", "home"];
 const PRINT_HIDDEN_LANGUAGE_CODES: readonly string[] = ["fr"];
+// Its certificates are listed one by one below the skills.
+const PRINT_HIDDEN_LINK_PLATFORMS: readonly string[] = ["freecodecamp"];
 
 function ToolList({ label, tools }: { label: string; tools: Tool[] }) {
   return (
     <div>
       <h3 className="text-print-body-2 font-medium">{label}</h3>
-      <ul className="mt-[4pt] flex flex-wrap gap-[2pt]">
+      <ul className="mt-[3pt] flex flex-wrap gap-[2pt]">
         {tools.map((tool) => (
           <li
             key={tool.id}
@@ -104,7 +116,7 @@ function SkillList({
         <CvIcon name={category} className="size-[8pt]" />
         {label}
       </h3>
-      <ul className="mt-[4pt] flex flex-wrap gap-[2pt]">
+      <ul className="mt-[3pt] flex flex-wrap gap-[2pt]">
         {skills.map((skill) => (
           <li
             key={skill.id}
@@ -121,6 +133,36 @@ function SkillList({
   );
 }
 
+/** The whole row links to the verification page: links stay clickable in the saved PDF. */
+function CertificationRow({
+  certification,
+  locale,
+}: {
+  certification: Certification;
+  locale: Locale;
+}) {
+  return (
+    // Reaches into the sidebar padding so that the longest names stay on one line.
+    <li className="-mr-[8pt]">
+      <ExternalLink
+        href={certification.url}
+        locale={locale}
+        className="group flex items-center gap-[8pt]"
+      >
+        <IssuerLogo issuer={certification.issuer_key} className="size-[16pt] rounded-[4pt]" />
+        <span className="flex min-w-0 flex-col gap-[1pt]">
+          <span className="text-print-body-2 font-medium group-hover:underline">
+            {certification.name}
+          </span>
+          <span className="text-print-caption-1 text-text-muted">
+            {certification.issuer} · {certification.issued_on.slice(0, 4)}
+          </span>
+        </span>
+      </ExternalLink>
+    </li>
+  );
+}
+
 interface PrintSidebarProps {
   profile: Profile;
   links: Link[];
@@ -128,6 +170,7 @@ interface PrintSidebarProps {
   mobility: MobilityItem[];
   skills: Skill[];
   tools: Tool[];
+  certifications: Certification[];
   /** Null when no birth date is configured: the age row is then left out. */
   age: number | null;
   locale: Locale;
@@ -140,6 +183,7 @@ export function PrintSidebar({
   mobility,
   skills,
   tools,
+  certifications,
   age,
   locale,
 }: PrintSidebarProps) {
@@ -150,15 +194,11 @@ export function PrintSidebar({
   const printedMobility = mobility.filter(
     (item) => !PRINT_HIDDEN_MOBILITY_ICONS.includes(item.icon_key),
   );
+  const printedLinks = links.filter((link) => !PRINT_HIDDEN_LINK_PLATFORMS.includes(link.platform));
   // A category without skills is not printed at all.
-  const skillGroups = Constants.public.Enums.cv_skill_category
-    .map((category) => ({
-      category,
-      skills: skills.filter((skill) => skill.category === category),
-    }))
-    .filter((group) => group.skills.length > 0);
+  const skillGroups = groupByCategory(Constants.public.Enums.cv_skill_category, skills);
   return (
-    <aside className="relative isolate flex w-[164pt] shrink-0 flex-col gap-[12pt] py-[32pt] pr-[20pt] pl-[30pt]">
+    <aside className="relative isolate flex w-[164pt] shrink-0 flex-col gap-[10pt] pt-[32pt] pr-[20pt] pb-[24pt] pl-[30pt]">
       <div aria-hidden="true" className="print-halos absolute inset-y-0 left-0 -z-10 w-[164pt]" />
 
       <header>
@@ -166,25 +206,10 @@ export function PrintSidebar({
           <AssetImage src={profile.avatar_url} className="mb-[12pt] size-[48pt] rounded-full" />
         )}
         <h1 className="font-display text-print-h1 font-medium">{profile.full_name}</h1>
-        <p className="mt-[4pt] font-display text-print-h2 font-medium text-accent">
+        <p className="mt-[4pt] font-display text-print-h2 font-medium text-balance text-accent">
           {profile.headline}
         </p>
       </header>
-
-      {profile.quote && (
-        <figure>
-          <blockquote className="font-display text-print-h3 font-medium text-text-muted">
-            <span aria-hidden="true">“ </span>
-            {profile.quote}
-            <span aria-hidden="true"> ”</span>
-          </blockquote>
-          {profile.quote_author && (
-            <figcaption className="mt-[2pt] pl-[8pt] text-print-caption-1 text-text-muted">
-              {profile.quote_author}
-            </figcaption>
-          )}
-        </figure>
-      )}
 
       <SidebarGroup id="print-contact" title={t.print.contact} isTitleHidden>
         <InfoRow
@@ -222,7 +247,7 @@ export function PrintSidebar({
             </ExternalLink>
           }
         />
-        {links.map((link) => (
+        {printedLinks.map((link) => (
           <InfoRow
             key={link.id}
             icon={<DiscIcon name={link.platform} />}
@@ -239,21 +264,33 @@ export function PrintSidebar({
       {(skillGroups.length > 0 || tools.length > 0) && (
         <>
           <hr className="h-[0.5pt] border-0 bg-line" />
-          <section aria-labelledby="print-skills" className="grid gap-[8pt]">
+          <section aria-labelledby="print-skills" className="grid gap-[6pt]">
             <h2 id="print-skills" className="text-print-caption-1 text-text-muted">
               {t.skills.title}
             </h2>
-            {skillGroups.map(({ category, skills: groupSkills }) => (
+            {skillGroups.map(({ category, items }) => (
               <SkillList
                 key={category}
                 category={category}
                 label={t.skills.categories[category]}
-                skills={groupSkills}
+                skills={items}
               />
             ))}
             {tools.length > 0 && <ToolList label={t.print.tools} tools={tools} />}
           </section>
         </>
+      )}
+
+      {certifications.length > 0 && (
+        <SidebarGroup id="print-certifications" title={t.certifications.title}>
+          {certifications.map((certification) => (
+            <CertificationRow
+              key={certification.id}
+              certification={certification}
+              locale={locale}
+            />
+          ))}
+        </SidebarGroup>
       )}
 
       {printedLanguages.length > 0 && (
