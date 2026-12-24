@@ -11,6 +11,7 @@ const cv: Cv = {
     id: 1,
     full_name: "Ada Lovelace",
     headline: "Full-Stack Developer",
+    headline_en: null,
     about: "Je code en **TypeScript**.",
     about_en: "I code in **TypeScript**.",
     availability_title_en: null,
@@ -54,7 +55,42 @@ const cv: Cv = {
       logo_url: null,
     },
   ],
-  projects: [],
+  projects: [
+    {
+      ...ROW,
+      name: "Machine",
+      name_en: null,
+      category: "application",
+      is_printed: false,
+      description: "Une machine\nQui calcule",
+      description_en: "A machine.",
+      stack: ["Rust"],
+      url: "https://machine.example.dev",
+    },
+    {
+      ...ROW,
+      id: "2",
+      name: "Brouillon",
+      name_en: null,
+      category: null,
+      is_printed: true,
+      description: null,
+      description_en: null,
+      stack: [],
+      url: null,
+    },
+  ],
+  certifications: [
+    {
+      ...ROW,
+      name: "AI Foundations",
+      issuer_key: "openai",
+      issuer: "OpenAI Academy",
+      issued_on: "2026-12-19",
+      expires_on: null,
+      url: "https://verify.example.dev/1",
+    },
+  ],
   skills: [{ ...ROW, category: "development", label: "React", details: [], logo_url: null }],
   tools: [
     { ...ROW, name: "Figma", purpose: null, purpose_en: null, icon_key: "figma", logo_url: null },
@@ -86,6 +122,17 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain("- Anglais : B2");
     expect(text).toContain("- [GitHub](https://github.com/ada)");
     expect(text).toContain("- [Portfolio](https://elwen.dev)");
+  });
+
+  it("lists the projects shown on the website and links them", () => {
+    expect(text).toContain("- [Machine](https://machine.example.dev): Une machine. Qui calcule");
+    expect(text).not.toContain("Brouillon");
+  });
+
+  it("links every certification to its verification page", () => {
+    expect(text).toContain(
+      "- [AI Foundations](https://verify.example.dev/1), OpenAI Academy (déc. 2026)",
+    );
   });
 
   it("appends the description of an experience without its keyword markup", () => {

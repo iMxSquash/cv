@@ -77,8 +77,8 @@ function ExperienceItem({
           iconClassName="size-[10pt]"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-print-body-2 text-text-muted">{experience.role}</p>
-          <h3 className="mt-[2pt] text-print-body-1 font-medium">{experience.company}</h3>
+          <h3 className="font-display text-print-body-1 font-semibold">{experience.role}</h3>
+          <p className="mt-[2pt] text-print-body-2 text-text-muted">{experience.company}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-[4pt]">
           <p className="flex items-center gap-[4pt] text-print-caption-1 text-text-muted">
@@ -170,7 +170,7 @@ export function PrintContent({
 }: PrintContentProps) {
   const t = getMessages(locale);
   return (
-    <div className="relative min-w-0 flex-1 -ml-[8pt] pt-[48pt] pr-[30pt] pb-[32pt]">
+    <div className="relative min-w-0 flex-1 -ml-[8pt] pt-[48pt] pr-[30pt] pb-[24pt]">
       <TimelineSection id="print-about" title={t.about.title}>
         <p className={`p-[12pt] text-print-body-1 font-medium whitespace-pre-line ${TILE_CLASS}`}>
           {parseKeywords(profile.about).map((segment, index) =>

@@ -1,10 +1,23 @@
 import { type Locale, localePath } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
-import { formatLongDate, formatMonthPeriod, formatYearPeriod } from "./format";
+import { Constants } from "@/lib/database.types";
+import { groupByCategory } from "./categories";
+import {
+  formatLongDate,
+  formatMonthPeriod,
+  formatMonthYear,
+  formatYearPeriod,
+  splitBulletLines,
+} from "./format";
 import { PORTFOLIO_URL } from "@/lib/site";
 import { buildDescription, stripKeywords } from "./seo";
 import { getSiteSkills } from "./skills";
 import type { Cv } from "./types";
+
+/** A titled list, or nothing at all when it is empty. */
+function optionalSection(title: string, items: string[]): string[] {
+  return items.length > 0 ? [`## ${title}`, "", ...items, ""] : [];
+}
 
 /**
  * `/llms.txt` (llmstxt.org): the whole resume as plain Markdown, so answer
@@ -13,13 +26,15 @@ import type { Cv } from "./types";
 export function buildLlmsTxt(cv: Cv, siteUrl: string, locale: Locale): string {
   const { profile } = cv;
   const t = getMessages(locale);
-  const siteSkills = getSiteSkills(cv.skills);
-  const skillsByCategory = Object.entries(t.skills.categories).flatMap(([category, label]) => {
-    const skills = siteSkills.filter((skill) => skill.category === category);
-    return skills.length > 0
-      ? [`- ${label}${t.llms.colon}${skills.map((skill) => skill.label).join(", ")}`]
-      : [];
-  });
+  const skillsByCategory = groupByCategory(
+    Constants.public.Enums.cv_skill_category,
+    getSiteSkills(cv.skills),
+  ).map(
+    ({ category, items }) =>
+      `- ${t.skills.categories[category]}${t.llms.colon}${items.map((skill) => skill.label).join(", ")}`,
+  );
+  // Same selection as the page: a project without a category is only printed.
+  const siteProjects = cv.projects.filter((project) => project.category !== null);
   const lines = [
     `# ${profile.full_name}`,
     "",
@@ -41,6 +56,14 @@ export function buildLlmsTxt(cv: Cv, siteUrl: string, locale: Locale): string {
       return job.description ? `${summary}: ${stripKeywords(job.description)}` : summary;
     }),
     "",
+    ...optionalSection(
+      t.projects.title,
+      siteProjects.map((project) => {
+        const name = project.url ? `[${project.name}](${project.url})` : project.name;
+        const description = splitBulletLines(project.description).join(". ");
+        return description ? `- ${name}: ${description}` : `- ${name}`;
+      }),
+    ),
     `## ${t.llms.education}`,
     "",
     ...cv.education.map(
@@ -48,6 +71,13 @@ export function buildLlmsTxt(cv: Cv, siteUrl: string, locale: Locale): string {
         `- ${entry.degree}, ${entry.school}${entry.city ? ` (${entry.city})` : ""}, ${formatYearPeriod(entry.start_year, entry.end_year)}`,
     ),
     "",
+    ...optionalSection(
+      t.certifications.title,
+      cv.certifications.map(
+        (certification) =>
+          `- [${certification.name}](${certification.url}), ${certification.issuer} (${formatMonthYear(certification.issued_on, locale)})`,
+      ),
+    ),
     `## ${t.llms.skills}`,
     "",
     ...skillsByCategory,

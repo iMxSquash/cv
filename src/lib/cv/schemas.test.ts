@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  certificationSchema,
   educationSchema,
   experienceSchema,
   languageSchema,
   linkSchema,
   mobilitySchema,
   profileSchema,
+  projectSchema,
   readFormValues,
   skillSchema,
   toFieldErrors,
@@ -197,6 +199,56 @@ describe("linkSchema", () => {
 
   it("rejects a platform outside the Postgres enum", () => {
     expect(linkSchema.safeParse({ ...LINK, platform: "myspace" }).success).toBe(false);
+  });
+});
+
+describe("certificationSchema", () => {
+  const CERTIFICATION = {
+    name: "AI Foundations",
+    issuer_key: "openai",
+    issuer: "OpenAI Academy",
+    issued_on: "2026-12-19",
+    expires_on: "",
+    url: "https://verify.example.dev/1",
+  };
+
+  it("stores an empty expiry date as null", () => {
+    expect(certificationSchema.parse(CERTIFICATION).expires_on).toBeNull();
+  });
+
+  it("rejects an expiry date that is not after the issue date", () => {
+    expect(
+      certificationSchema.safeParse({ ...CERTIFICATION, expires_on: "2026-12-19" }).success,
+    ).toBe(false);
+  });
+
+  it("rejects an issuer without a local logo", () => {
+    expect(certificationSchema.safeParse({ ...CERTIFICATION, issuer_key: "acme" }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects a verification link that is not https", () => {
+    expect(
+      certificationSchema.safeParse({ ...CERTIFICATION, url: "javascript:alert(1)" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("projectSchema", () => {
+  const PROJECT = { name: "x", description: "", stack: "", url: "", category: "" };
+
+  it("reads the empty category as null: the project stays off the website", () => {
+    expect(projectSchema.parse(PROJECT).category).toBeNull();
+  });
+
+  it("rejects a category outside the Postgres enum", () => {
+    expect(projectSchema.safeParse({ ...PROJECT, category: "game" }).success).toBe(false);
+  });
+
+  it("prints a project only when its box is checked", () => {
+    expect(projectSchema.parse(PROJECT).is_printed).toBe(false);
+    expect(projectSchema.parse({ ...PROJECT, is_printed: "on" }).is_printed).toBe(true);
   });
 });
 

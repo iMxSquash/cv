@@ -173,7 +173,13 @@
 
 - [x] Transition de page en vague (`PageTransition`) : au clic sur un lien de section, l'orbe sort de l'écran en liquide par le coin bas droit (formes qui se suivent à des vitesses décroissantes, `orbDirector.sendOrbTo`), une vague née hors champ et faite de son propre dégradé (même shader et même grain : la scène en prend un instantané, `coverRequest`, copié dans un canvas 2D clippé par `clip-path: path()` au bord ondulé, `waveShape.ts`) recouvre la page, le nom de la section s'écrit en grand, le saut de scroll se fait sous le recouvrement, puis une deuxième vague balaie le recouvrement du coin bas droit vers le haut gauche et l'orbe revient du coin haut gauche (`teleportOrbTo` puis `releaseOrb`). Ni en reduced motion, ni vers la section courante ; clics ignorés pendant la transition
 
+## Réalisations, certifications et refonte du pitch
+
+- [x] Table `cv_certifications`, formulaire `/admin/certifications`, liste sur le site et sur `/print` avec liens de vérification
+- [x] Vitrine « Réalisations » par catégorie (`cv_projects.category`) dans la section Parcours, sélection dédiée au PDF (`is_printed`)
+- [x] Lien « CV PDF » dans la capsule du haut, titre anglais (`headline_en`), poste avant l'entreprise, « Éducation » renommée « Formation », sidebar `/print` resserrée
+- [ ] Appliquer `20261224102000_showcase_projects.sql` après la mise en ligne, puis enregistrer le profil dans `/admin` (le SQL ne vide pas le cache) et contrôler `/`, `/en`, `/print` et `/llms.txt`
+
 ## Hors périmètre v1 (à rediscuter plus tard)
 
 - Lettre de motivation (le kit Figma en contient une)
-- Section projets (déjà couverte par le portfolio)

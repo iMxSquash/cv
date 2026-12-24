@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { OrbAnchor } from "@/components/ui/OrbAnchor";
 import { SkillChip } from "@/components/ui/SkillChip";
 import { Constants, type Enums } from "@/lib/database.types";
+import { groupByCategory } from "@/lib/cv/categories";
 import type { Skill, Tool } from "@/lib/cv/types";
 import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
@@ -57,10 +58,7 @@ export function SkillsSection({
 }) {
   const t = getMessages(locale).skills;
   const groupLabels: Record<Group, string> = { ...t.categories, tools: t.tools };
-  const skillsByCategory = Constants.public.Enums.cv_skill_category.map((category) => ({
-    category,
-    items: skills.filter((skill) => skill.category === category),
-  }));
+  const skillsByCategory = groupByCategory(Constants.public.Enums.cv_skill_category, skills);
   // Wheel order follows the page order: skills category after category, then the tools.
   const orderedSkills = skillsByCategory.flatMap(({ items }) => items);
   const skillIndex = new Map(orderedSkills.map((skill, index) => [skill.id, index]));

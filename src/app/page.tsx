@@ -69,6 +69,8 @@ export default async function Home() {
         <ExperienceSection
           experiences={cv.experiences}
           education={cv.education}
+          projects={cv.projects}
+          certifications={cv.certifications}
           today={today}
           locale={locale}
         />

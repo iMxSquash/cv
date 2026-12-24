@@ -103,16 +103,29 @@ export function TextField({
 interface SelectFieldProps extends FieldProps {
   options: readonly { value: string; label: string }[];
   defaultValue?: string;
+  isRequired?: boolean;
 }
 
-export function SelectField({ name, label, hint, options, defaultValue }: SelectFieldProps) {
+export function SelectField({
+  name,
+  label,
+  hint,
+  options,
+  defaultValue,
+  isRequired = true,
+}: SelectFieldProps) {
   const { controlProps, ...messages } = useFieldWiring(name, hint);
   return (
     <div>
       <label htmlFor={name} className={LABEL_CLASS}>
         {label}
       </label>
-      <select {...controlProps} defaultValue={defaultValue} required className={INPUT_CLASS}>
+      <select
+        {...controlProps}
+        defaultValue={defaultValue}
+        required={isRequired}
+        className={INPUT_CLASS}
+      >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

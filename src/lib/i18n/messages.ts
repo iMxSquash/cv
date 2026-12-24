@@ -16,6 +16,7 @@ export interface Messages {
     main: string;
     sections: string;
     contact: string;
+    resumePdf: string;
     /** Short name and accessible label of this language, shown on the link that switches to it. */
     languageCode: string;
     languageLabel: string;
@@ -27,6 +28,8 @@ export interface Messages {
   hero: { label: string };
   about: { title: string };
   experiences: { title: string; education: string; current: string };
+  projects: { title: string; categories: Record<Enums<"cv_project_category">, string> };
+  certifications: { title: string; validUntil: string };
   skills: { title: string; tools: string; categories: Record<Enums<"cv_skill_category">, string> };
   infos: { title: string; languages: string; mobility: string };
   next: { fallbackTitle: string; writeEmail: string };
@@ -86,6 +89,7 @@ const fr: Messages = {
     main: "Principale",
     sections: "Sections",
     contact: "Contact",
+    resumePdf: "CV PDF",
     languageCode: "FR",
     languageLabel: "Lire ce CV en français",
     sectionLabels: {
@@ -99,7 +103,16 @@ const fr: Messages = {
   },
   hero: { label: "Présentation" },
   about: { title: "À propos" },
-  experiences: { title: "Expériences", education: "Éducation", current: "Actuel" },
+  experiences: { title: "Expériences", education: "Formation", current: "Actuel" },
+  projects: {
+    title: "Réalisations",
+    categories: {
+      website: "Sites web",
+      application: "Applications",
+      automation: "Automatisations",
+    },
+  },
+  certifications: { title: "Certifications et badges", validUntil: "valable jusqu'en" },
   skills: {
     title: "Compétences",
     tools: "Outils",
@@ -171,6 +184,7 @@ const en: Messages = {
     main: "Main",
     sections: "Sections",
     contact: "Contact",
+    resumePdf: "PDF resume",
     languageCode: "EN",
     languageLabel: "Read this resume in English",
     sectionLabels: {
@@ -185,6 +199,15 @@ const en: Messages = {
   hero: { label: "Introduction" },
   about: { title: "About" },
   experiences: { title: "Experience", education: "Education", current: "Current" },
+  projects: {
+    title: "Selected work",
+    categories: {
+      website: "Websites",
+      application: "Applications",
+      automation: "Automations",
+    },
+  },
+  certifications: { title: "Certifications and badges", validUntil: "valid until" },
   skills: {
     title: "Skills",
     tools: "Tools",

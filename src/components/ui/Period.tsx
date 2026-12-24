@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 
 /** SQL date "2025-09-01" -> <time dateTime="2025-09">sept. 2025</time> */
-function MonthTime({ date, locale }: { date: string; locale: Locale }) {
+export function MonthTime({ date, locale }: { date: string; locale: Locale }) {
   return <time dateTime={date.slice(0, 7)}>{formatMonthYear(date, locale)}</time>;
 }
 

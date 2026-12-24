@@ -9,7 +9,8 @@ const cv: Cv = {
   profile: {
     id: 1,
     full_name: "Ada Lovelace",
-    headline: "Full-Stack Developer",
+    headline: "Développeuse full-stack",
+    headline_en: "Full-Stack Developer",
     about: "Je code.",
     about_en: "I code.",
     email: "ada@example.dev",
@@ -40,7 +41,20 @@ const cv: Cv = {
     },
   ],
   education: [],
-  projects: [],
+  projects: [
+    {
+      ...ROW,
+      name: "Machine à calculer",
+      name_en: "Computing machine",
+      category: "application",
+      is_printed: true,
+      description: "Une machine.",
+      description_en: "A machine.",
+      stack: [],
+      url: null,
+    },
+  ],
+  certifications: [],
   skills: [],
   tools: [],
   languages: [
@@ -58,6 +72,9 @@ describe("localizeCv", () => {
   it("swaps in the English text where a translation exists", () => {
     const english = localizeCv(cv, "en");
     expect(english.profile.about).toBe("I code.");
+    expect(english.profile.headline).toBe("Full-Stack Developer");
+    expect(english.projects[0].name).toBe("Computing machine");
+    expect(english.projects[0].description).toBe("A machine.");
     expect(english.experiences[0].role).toBe("Developer");
     expect(english.languages[0].name).toBe("English");
   });
