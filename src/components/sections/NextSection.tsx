@@ -30,7 +30,11 @@ export function NextSection({ profile, links, today, locale }: NextSectionProps)
           mobileScreens={4.5}
           stageClassName="pinned:grid pinned:place-items-center"
         >
-          <h2 id="next-title" className="section-shell pb-0 title-display pinned:sr-only">
+          {/* Smaller on phones: "immédiatement" is wider than the screen at the display size. */}
+          <h2
+            id="next-title"
+            className="section-shell pb-0 title-display max-sm:text-display-l pinned:sr-only"
+          >
             {title}
           </h2>
           {/* Visual copy of the title on a curve: the heading above is what assistive technologies read. */}

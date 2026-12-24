@@ -7,10 +7,12 @@ import { OrbAnchor } from "@/components/ui/OrbAnchor";
 import { MonthPeriod, YearPeriod } from "@/components/ui/Period";
 import { formatYearPeriod, isOngoing } from "@/lib/cv/format";
 import { buildTrajectory } from "@/lib/cv/trajectory";
-import type { Education, Experience } from "@/lib/cv/types";
+import type { Certification, Education, Experience, Project } from "@/lib/cv/types";
 import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
+import { CertificationList } from "./CertificationList";
 import { ExperienceMotion } from "./ExperienceMotion";
+import { ProjectShowcase } from "./ProjectShowcase";
 
 // With WebGL running, the orb itself stretches into these panels and draws them: the CSS ones step aside.
 const VISUAL_CLASS =
@@ -40,7 +42,11 @@ function Letters({ text }: { text: string }) {
  * It only restates the cards below, so it is decorative: hidden from assistive
  * technologies, and not rendered at all when nothing is pinned.
  */
-function Trajectory({ experiences, education, locale }: Omit<ExperienceSectionProps, "today">) {
+function Trajectory({
+  experiences,
+  education,
+  locale,
+}: Pick<ExperienceSectionProps, "experiences" | "education" | "locale">) {
   const steps = buildTrajectory(experiences, education);
   const openEnd = getMessages(locale).openEnd;
   if (steps.length === 0) return null;
@@ -83,6 +89,8 @@ function Trajectory({ experiences, education, locale }: Omit<ExperienceSectionPr
 interface ExperienceSectionProps {
   experiences: Experience[];
   education: Education[];
+  projects: Project[];
+  certifications: Certification[];
   today: Date;
   locale: Locale;
 }
@@ -90,6 +98,8 @@ interface ExperienceSectionProps {
 export function ExperienceSection({
   experiences,
   education,
+  projects,
+  certifications,
   today,
   locale,
 }: ExperienceSectionProps) {
@@ -112,8 +122,8 @@ export function ExperienceSection({
                       <AssetImage src={experience.logo_url} className="size-12 rounded-xl" />
                     )}
                     <div>
-                      <p className="text-text-muted">{experience.role}</p>
-                      <h3 className="title-card">{experience.company}</h3>
+                      <h3 className="title-card">{experience.role}</h3>
+                      <p className="mt-1 text-text-muted">{experience.company}</p>
                     </div>
                   </div>
                   <div className="flex flex-col gap-1 md:items-end">
@@ -141,6 +151,8 @@ export function ExperienceSection({
             ))}
           </ol>
 
+          <ProjectShowcase projects={projects} locale={locale} />
+
           <h2 className="mt-20 title-section">
             {t.education}
             <OrbAnchor />
@@ -167,6 +179,8 @@ export function ExperienceSection({
               </Card>
             ))}
           </ol>
+
+          <CertificationList certifications={certifications} locale={locale} />
         </div>
       </ExperienceMotion>
     </section>
